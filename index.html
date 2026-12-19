@@ -1,0 +1,220 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#174c3c">
+  <title>BantuanSosial — Pencatatan Transparan</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=DM+Serif+Display&display=swap" rel="stylesheet">
+</head>
+<body>
+  <header class="topbar">
+    <div class="wrap topbar-inner">
+      <a class="brand" href="#" aria-label="BantuanSosial beranda">
+        <span class="brand-mark" aria-hidden="true">B</span>
+        <span><strong>BantuanSosial</strong><small>Portal Penyaluran Publik</small></span>
+      </a>
+      <div class="topbar-right">
+        <div class="wallet-chip">
+          <span class="dot" id="dot"></span>
+          <div><p class="wallet-label" id="walletLabel">Pengunjung</p><p class="address" id="walletInfo">Data publik</p></div>
+        </div>
+        <button id="btnSwitchAccount" type="button" class="btn btn-secondary" hidden>Ganti Akun</button>
+        <button id="btnConnect" type="button" class="btn">Hubungkan MetaMask</button>
+      </div>
+    </div>
+  </header>
+
+  <main class="wrap">
+    <section class="hero">
+      <div class="hero-copy">
+        <span class="eyebrow"><span class="eyebrow-dot"></span> DATA TERBUKA · ETHEREUM SEPOLIA</span>
+        <h1>Bantuan tercatat,<br><em>transparan dan permanen.</em></h1>
+        <p>Penetapan, penyaluran, dan konfirmasi penerima tersimpan di blockchain agar tidak dapat diubah sepihak.</p>
+        <a class="text-link" href="#riwayat">Lihat riwayat bantuan <span aria-hidden="true">↓</span></a>
+      </div>
+      <div class="hero-art" aria-hidden="true">
+        <div class="art-orbit orbit-one"></div><div class="art-orbit orbit-two"></div>
+        <div class="art-card"><span class="art-icon">✓</span><span class="art-line wide"></span><span class="art-line"></span><span class="art-check">✓</span></div>
+        <span class="art-spark spark-one">✳</span><span class="art-spark spark-two">✦</span>
+        <span class="art-caption">Tercatat di smart contract</span>
+      </div>
+    </section>
+
+    <section id="configBar" class="card config-card" hidden>
+      <form id="formConfig" class="config-form">
+        <label for="inputContractAddress">Alamat kontrak Sepolia</label>
+        <input id="inputContractAddress" placeholder="Tempel alamat kontrak BantuanSosial (0x...)" autocomplete="off" required>
+        <button type="submit" class="btn">Hubungkan Kontrak</button>
+        <button type="button" id="btnResetContract" class="btn btn-secondary" hidden>Reset</button>
+      </form>
+    </section>
+
+    <section class="stats" aria-label="Ringkasan penyaluran">
+      <article class="stat"><span class="stat-icon">♧</span><div><strong id="statPenerima">—</strong><span>Penerima terdaftar</span></div></article>
+      <article class="stat"><span class="stat-icon">↗</span><div><strong id="statPenyaluran">—</strong><span>Penyaluran tercatat</span></div></article>
+      <article class="stat"><span class="stat-icon">＋</span><div><strong id="statTotal">—</strong><span>Total disalurkan</span></div></article>
+      <article class="stat"><span class="stat-icon">▤</span><div><strong id="statJenis">—</strong><span>Jenis bantuan</span></div></article>
+    </section>
+
+    <div id="notice" class="notice" role="status" hidden></div>
+
+    <section id="adminPanel" class="role-panel" hidden>
+      <div class="section-heading">
+        <div><span class="eyebrow">RUANG ADMIN</span><h2>Kelola bantuan</h2></div>
+        <span class="badge badge-green" id="gas">Memeriksa saldo...</span>
+      </div>
+
+      <div class="admin-grid">
+        <article class="card distribution-card">
+          <div class="card-heading"><span class="step">01</span><div><h3>Pengajuan masuk</h3><p>Permohonan dari akun user biasa.</p></div></div>
+          <div id="daftarPengajuanAdmin" class="request-list">
+            <p class="empty-note">Belum ada pengajuan menunggu.</p>
+          </div>
+        </article>
+
+        <article class="card">
+          <div class="card-heading"><span class="step">02</span><div><h3>Daftarkan penerima</h3><p>Daftarkan wallet dan tetapkan hak awal.</p></div></div>
+          <form id="formDaftar">
+            <label for="kodePenerima">Kode penerima</label>
+            <input id="kodePenerima" maxlength="32" placeholder="Contoh: PNR-001" autocomplete="off" required>
+            <label for="alamatPenerima">Alamat wallet penerima</label>
+            <input id="alamatPenerima" placeholder="0x..." autocomplete="off" required>
+            <div class="form-row">
+              <div><label for="jenisBantuan">Jenis bantuan</label><input id="jenisBantuan" maxlength="40" placeholder="Contoh: Sembako" required></div>
+              <div><label for="hakBantuan">Jumlah hak (unit)</label><input id="hakBantuan" type="number" min="1" step="1" placeholder="Contoh: 10" required></div>
+            </div>
+            <button type="submit" class="btn btn-block" id="btnDaftar">Daftarkan &amp; tetapkan hak</button>
+          </form>
+        </article>
+
+        <article class="card">
+          <div class="card-heading"><span class="step">03</span><div><h3>Tetapkan bantuan tambahan</h3><p>Untuk penerima yang sudah terdaftar.</p></div></div>
+          <form id="formHak">
+            <label for="pilihPenerimaHak">Pilih penerima terdaftar</label>
+            <select id="pilihPenerimaHak"><option value="">-- Pilih atau isi alamat manual --</option></select>
+            <label for="alamatHak">Alamat wallet penerima</label>
+            <input id="alamatHak" placeholder="0x..." autocomplete="off" required>
+            <div class="form-row">
+              <div><label for="jenisHak">Jenis bantuan</label><input id="jenisHak" maxlength="40" placeholder="Contoh: Beras" required></div>
+              <div><label for="jumlahHak">Jumlah hak (unit)</label><input id="jumlahHak" type="number" min="1" step="1" placeholder="Contoh: 5" required></div>
+            </div>
+            <button type="submit" class="btn btn-block" id="btnHak">Tetapkan bantuan</button>
+          </form>
+        </article>
+
+        <article class="card distribution-card">
+          <div class="card-heading"><span class="step">04</span><div><h3>Catat penyaluran</h3><p>Pilih bantuan dengan status Hak ditetapkan.</p></div></div>
+          <form id="formSalur">
+            <div>
+              <label for="pilihBantuan">Data bantuan</label>
+              <select id="pilihBantuan" required><option value="">Memuat daftar bantuan...</option></select>
+            </div>
+            <div>
+              <label for="jumlahDisalurkan">Jumlah disalurkan (unit)</label>
+              <input id="jumlahDisalurkan" type="number" min="1" step="1" placeholder="Contoh: 10" required>
+            </div>
+            <button type="submit" class="btn" id="btnSalur">Catat penyaluran</button>
+          </form>
+        </article>
+
+        <article class="card">
+          <div class="card-heading"><span class="step">05</span><div><h3>Batalkan hak</h3><p>Hanya untuk hak yang belum disalurkan.</p></div></div>
+          <form id="formBatal">
+            <label for="pilihBatal">Data bantuan</label>
+            <select id="pilihBatal" required><option value="">Memuat daftar bantuan...</option></select>
+            <button type="submit" class="btn btn-block" id="btnBatal">Batalkan hak bantuan</button>
+          </form>
+        </article>
+
+        <article class="card">
+          <div class="card-heading"><span class="step">06</span><div><h3>Tindak lanjuti laporan</h3><p>Perbaiki untuk konfirmasi ulang penerima, atau batalkan.</p></div></div>
+          <form id="formLaporan">
+            <label for="pilihLaporan">Laporan ketidaksesuaian</label>
+            <select id="pilihLaporan" required><option value="">Memuat daftar laporan...</option></select>
+            <p id="detailLaporanAdmin" class="hint report-detail" hidden></p>
+            <label for="aksiLaporan">Tindakan</label>
+            <select id="aksiLaporan" required>
+              <option value="perbaiki">Perbaiki jumlah penyaluran</option>
+              <option value="batalkan">Batalkan penyaluran</option>
+            </select>
+            <div id="blokPerbaiki">
+              <div class="form-row">
+                <div><label for="jumlahPerbaikan">Jumlah baru (unit)</label><input id="jumlahPerbaikan" type="number" min="1" step="1" placeholder="Contoh: 10"></div>
+                <div><label for="catatanPerbaikan">Catatan perbaikan</label><input id="catatanPerbaikan" maxlength="160" placeholder="Contoh: Sudah dilengkapi"></div>
+              </div>
+            </div>
+            <button type="submit" class="btn btn-block" id="btnSelesaikan">Simpan tindakan</button>
+          </form>
+        </article>
+      </div>
+    </section>
+
+    <section id="userPanel" class="role-panel" hidden>
+      <div class="section-heading">
+        <div><span class="eyebrow">RUANG PENGGUNA &amp; PENERIMA</span><h2>Bantuan untuk akun Anda</h2></div>
+        <div class="user-tools">
+          <span class="badge badge-green" id="kodeSaya">User terhubung</span>
+          <button type="button" id="btnSalinAlamat" class="btn btn-secondary btn-sm">Salin Alamat</button>
+        </div>
+      </div>
+
+      <div class="user-grid">
+        <article class="card">
+          <div class="card-heading"><span class="step">A</span><div><h3>Ajukan bantuan</h3><p>Pengajuan dicatat langsung dari wallet Anda.</p></div></div>
+          <form id="formAjukan">
+            <div id="grupKodeUsulan">
+              <label for="kodeUsulan">Kode usulan (bukan NIK)</label>
+              <input id="kodeUsulan" maxlength="32" placeholder="Contoh: PNR-102" autocomplete="off">
+            </div>
+            <label for="jenisUsulan">Jenis bantuan</label>
+            <input id="jenisUsulan" maxlength="40" placeholder="Contoh: Sembako" required>
+            <label for="catatanUsulan">Keterangan</label>
+            <input id="catatanUsulan" maxlength="160" placeholder="Opsional">
+            <button type="submit" class="btn btn-block" id="btnAjukan">Kirim pengajuan</button>
+          </form>
+          <div class="sublist-wrap">
+            <h4>Status pengajuan</h4>
+            <div id="daftarPengajuanSaya" class="mini-request-list">
+              <p class="empty-note">Belum ada pengajuan.</p>
+            </div>
+          </div>
+        </article>
+
+        <article class="card">
+          <div class="card-heading"><span class="step">B</span><div><h3>Daftar bantuan Anda</h3><p>Konfirmasi atau laporkan jika tidak sesuai.</p></div></div>
+          <div id="daftarSaya" class="recipient-grid">
+            <p class="empty-note">Belum ada bantuan untuk wallet ini.</p>
+          </div>
+        </article>
+      </div>
+    </section>
+
+    <section class="data-section">
+      <div class="section-heading" id="ringkasan"><div><span class="eyebrow">RINGKASAN PUBLIK</span><h2>Gambaran penyaluran</h2></div><span class="live-label"><span></span> Data blockchain</span></div>
+      <div class="data-grid">
+        <article class="card chart-card"><h3>Bantuan berdasarkan jenis</h3><p class="hint">Total unit yang telah dicatat admin.</p><div id="grafik" class="grafik"><p class="empty-note">Memuat data...</p></div></article>
+        <article class="card note-card"><span class="note-icon">✳</span><h3>Jejak transaksi publik</h3><p>Seluruh data penetapan, penyaluran, konfirmasi, dan laporan tersimpan di Ethereum Sepolia.</p><a id="linkKontrak" class="text-link" href="#" target="_blank" rel="noopener" hidden>Lihat kontrak di Etherscan <span aria-hidden="true">↗</span></a></article>
+      </div>
+    </section>
+
+    <section id="riwayat" class="card history-card">
+      <div class="section-heading history-heading"><div><span class="eyebrow">JEJAK PUBLIK</span><h2>Riwayat bantuan</h2></div><span class="badge" id="jumlahCatatan">0 bantuan</span></div>
+      <div class="table-tools"><p class="hint">Kode penerima tidak menggunakan NIK atau data pribadi.</p><input type="search" id="cari" class="search" placeholder="Cari kode, wallet, jenis, atau status..." aria-label="Cari riwayat bantuan"></div>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>ID</th><th>Kode</th><th>Wallet</th><th>Jenis bantuan</th><th>Hak</th><th>Disalurkan</th><th>Status</th><th>Waktu</th></tr></thead>
+          <tbody id="tabelRiwayat"><tr><td colspan="8" class="empty">Memuat riwayat...</td></tr></tbody>
+        </table>
+      </div>
+    </section>
+    <p class="chain-info" id="chainInfo"></p>
+  </main>
+
+  <footer><span class="footer-mark">B</span><span>BantuanSosial</span><span class="footer-separator">·</span><span>Ethereum Sepolia</span></footer>
+  <div id="status" class="toast" role="status" aria-live="polite" hidden></div>
+  <script type="module" src="/src/main.js"></script>
+</body>
+</html>
